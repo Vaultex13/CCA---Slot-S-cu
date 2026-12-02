@@ -122,6 +122,8 @@ body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 var(--f);backgrou
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip2{padding:6px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);font:600 12.5px var(--f);color:var(--mute);cursor:pointer;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
 .chip2.on{background:rgba(61,220,132,.16);border-color:var(--ok);color:#fff;text-decoration:none}
+.sec{margin:14px 2px 2px;padding:5px 10px;border-radius:8px;background:rgba(255,200,61,.12);border-left:3px solid var(--gold);color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.3px;text-align:left}
+.ecard .sec{margin-top:10px}
 .errnote{margin-top:10px;padding:8px 10px;border-radius:12px;font-size:13.5px;text-align:center;background:rgba(255,200,61,.12);border:1px solid rgba(255,200,61,.45)}
 .errnote.ok{background:rgba(61,220,132,.14);border-color:var(--ok)}
 .rtag{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800;background:rgba(255,90,90,.18);border:1px solid var(--ko);color:#ffd0d0}
@@ -506,6 +508,15 @@ function gen(){var s=genScenario(),e=attendu(s),S=SCHEMAS[e.moyen],it=[];
  return {lignes:s.lignes,nom:S.nom+" ("+S.page+")",items:it};}
 return {gen:gen};})();
 (function(){
+/* ---- « Toute la fiche » : toutes les rubriques d'un matériel, dans l'ordre ---- */
+var FULLR="Toute la fiche",SEP=" ▸ ";
+EQ.forEach(function(q){if(q.ev)return;var ks=Object.keys(q.r).filter(function(k){return k!==FULLR});if(ks.length<2)return;
+ ks=ks.filter(function(k){return !/^Pourquoi/.test(k)}).concat(ks.filter(function(k){return /^Pourquoi/.test(k)}));
+ var all=[];ks.forEach(function(k){q.r[k].forEach(function(t){all.push(k+SEP+t)})});q.r[FULLR]=all});
+function splitT(t){var j=t.indexOf(SEP);return j>0?[t.slice(0,j),t.slice(j+SEP.length)]:[null,t]}
+/* rend une liste en gardant les titres de rubrique pour « Toute la fiche » */
+function listHTML(items,one){var prev=null,n=0;return items.map(function(t,i){var p=splitT(t),h="";
+ if(p[0]&&p[0]!==prev){prev=p[0];n=0;h='<div class="sec">'+rubIc(p[0])+' '+esc(p[0])+'</div>'}n++;return h+one(p[1],i,n)}).join("")}
 var DEFIS=[{l:"Classique",e:"🎯",m:1,w:34},{l:"Dans l'ordre",e:"🔢",m:2,w:24,ord:1},{l:"Chrono 30 s",e:"⏱️",m:2,w:22,t:30},{l:"Chrono 15 s",e:"⚡",m:3,w:12,t:15},{l:"JACKPOT",e:"💰",m:5,w:8,jack:1},{l:"Rattrapage",e:"🔁",m:2,w:0}];
 var DRAW=DEFIS.filter(function(d){return d.w>0});
 var $=function(i){return document.getElementById(i)};
@@ -542,7 +553,7 @@ var CH=150;
 function cellEq(q){var im=IMG[q.n];return '<div class="cell"><div class="ic">'+(im?'<img class="pic" alt="" src="'+im+'">':q.e)+'</div><div class="lb">'+esc(q.n)+'</div></div>'}
 function cellRub(r,q){return '<div class="cell"><div class="ic">'+rubIc(r)+'</div><div class="lb">'+esc(r)+'</div></div>'}
 function cellDef(d){return '<div class="cell"><div class="ic">'+d.e+'</div><div class="mx">×'+d.m+'</div><div class="lb">'+esc(d.l)+'</div></div>'}
-function rubIc(r){return /Énoncé/.test(r)?"🎲":/^Pourquoi/.test(r)?"❓":/^Lot,/.test(r)?"🎒":/^Où/.test(r)?"📍":/^À quoi/.test(r)?"🎯":/Mode d/.test(r)?"🛠️":/Actions/.test(r)?"🏃":/envers/.test(r)?"🔄":/convertible/.test(r)?"🛝":/maritime/.test(r)?"🌊":/apparaux/.test(r)?"🧰":/Prévol/.test(r)?"✅":/Précaution/.test(r)?"⚠️":/Généralités/.test(r)?"📋":/Physique/.test(r)?"🔩":/Alarmes/.test(r)?"🔔":/boutons/.test(r)?"🎛️":/Composition/.test(r)?"🧩":"▶️"}
+function rubIc(r){return r===FULLR?"📖":/Énoncé/.test(r)?"🎲":/^Pourquoi/.test(r)?"❓":/^Lot,/.test(r)?"🎒":/^Où/.test(r)?"📍":/^À quoi/.test(r)?"🎯":/Mode d/.test(r)?"🛠️":/Actions/.test(r)?"🏃":/envers/.test(r)?"🔄":/convertible/.test(r)?"🛝":/maritime/.test(r)?"🌊":/apparaux/.test(r)?"🧰":/Prévol/.test(r)?"✅":/Précaution/.test(r)?"⚠️":/Généralités/.test(r)?"📋":/Physique/.test(r)?"🔩":/Alarmes/.test(r)?"🔔":/boutons/.test(r)?"🎛️":/Composition/.test(r)?"🧩":"▶️"}
 function allRub(){var a=[];EQ.forEach(function(q){Object.keys(q.r).forEach(function(r){a.push(r)})});return a}
 function setReel(i,html){var s=$("r"+i).querySelector(".strip");s.style.transition="none";s.style.transform="translateY(0)";s.innerHTML=html}
 setReel(0,cellEq(EQ[0]));setReel(1,cellRub("Prévol"));setReel(2,cellDef(DEFIS[0]));
@@ -575,7 +586,9 @@ function pickCombo(){
   var pool=fams[pf];
   /* dans la famille : la combinaison sortie le moins souvent */
   var min=Infinity;pool.forEach(function(x){var c=HIST.c[x[2]]||0;if(c<min)min=c});
-  var ch=rnd(pool.filter(function(x){return (HIST.c[x[2]]||0)<=min}));
+  /* « Toute la fiche » sort un peu plus souvent que les autres rubriques (environ 1 fois sur 3 pour un matériel) */
+  var full=pool.filter(function(x){return x[1]===FULLR});
+  var ch=(full.length&&Math.random()<.3)?rnd(full):rnd(pool.filter(function(x){return (HIST.c[x[2]]||0)<=min}));
   HIST.c[ch[2]]=(HIST.c[ch[2]]||0)+1;HIST.last.push(ch[0].n);HIST.last=HIST.last.slice(-8);saveHist();
   return ch;
 }
@@ -658,9 +671,10 @@ function showErrors(){var ks=errKeys().sort(function(a,b){return (ERR[b].fails||
   ks.forEach(function(k){var e=ERR[k],q=eqByName(e.n),it=errItems(e),nm=errMissList(e).length;
    var li=function(t,i){var m=e.miss[t];return '<div class="eli'+(m?' ko':'')+'"><span class="n">'+(i+1)+'</span><span>'+esc(t)+'</span>'+(m?'<span class="x">✗'+(m>1?' ×'+m:'')+'</span>':'')+'</div>'};
    x+='<div class="ecard"><div class="ehead">'+errIcon(q)+'<div class="t">'+esc(e.ev?e.ev.nom:e.n)+'<small>'+(e.ev?'Énoncé du '+new Date(e.ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):rubIc(e.rb)+' '+esc(e.rb))+'</small></div><span class="fails">'+nm+' à revoir</span></div>';
+   if(!e.ev){x+=listHTML(it,function(t,i,n){var m=e.miss[it[i]];return '<div class="eli'+(m?' ko':'')+'"><span class="n">'+n+'</span><span>'+esc(t)+'</span>'+(m?'<span class="x">✗'+(m>1?' ×'+m:'')+'</span>':'')+'</div>'})}
    if(e.ev){x+='<details><summary>Revoir l\'énoncé</summary><div class="scen">'+e.ev.lignes.map(function(l){return '<p>'+l+'</p>'}).join("")+'</div></details>'+
      it.map(function(t,i){return e.miss[t]?li(t,i):''}).join("")+'<details><summary>Voir toute l\'évacuation dans l\'ordre</summary>'+it.map(li).join("")+'</details>'}
-   else x+=it.map(li).join("");
+
    x+='<div class="row"><button class="btn" data-play="'+esc(k)+'">S\'entraîner dessus</button><button class="btn alt" data-del="'+esc(k)+'">Retirer</button></div></div>'});
  }
  $("sheetIn").innerHTML=x;$("sheet").hidden=false;$("sheet").scrollTop=0;
@@ -701,7 +715,7 @@ function pull(force){
 function mission(rs){
  var c=cur,d=c.d;
  if(!rs){if(c.q.ev&&!c.ev){var g=EV.gen();c.ev=g;c.items=g.items;}
-  c.T=d.t?(c.q.ev?d.t*4:d.t):0;c.t0=Date.now();S.n++;save();updHud();}
+  c.T=d.t?((c.q.ev||c.rb===FULLR)?d.t*4:d.t):0;c.t0=Date.now();S.n++;save();updHud();}
  c.ph="m";persistRun();awake(true);
  var T=c.T;
  var x='<div class="mission"><div class="k">Récite à voix haute</div><h2>'+c.q.e+' '+esc(c.q.n)+'</h2><div style="font-weight:800;font-size:17px;color:var(--gold)">'+rubIc(c.rb)+' '+esc(c.rb)+'</div>'+
@@ -719,7 +733,7 @@ function reveal(rs){
  clearInterval(timer);var c=cur;if(!(rs===true&&c.on&&c.on.length===c.items.length))c.on=c.items.map(function(){return false});
  c.ph="r";persistRun();
  var x='<div class="mission"><div class="k">Réponse · coche ce que tu as dit'+(c.d.ord?' au bon rang':'')+'</div><h2 style="font-size:18px">'+c.q.e+' '+esc(c.ev?c.ev.nom:c.q.n+' · '+c.rb)+'</h2>'+(c.ev?'<div class="scen">'+c.ev.lignes.map(function(l){return '<p>'+l+'</p>'}).join("")+'</div>':'')+'</div><div class="ans">'+
-  c.items.map(function(t,i){return '<button class="a" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span>'+esc(t)+'</span></button>'}).join("")+
+  listHTML(c.items,function(t,i,n){return '<button class="a" data-i="'+i+'"><span class="n">'+n+'</span><span>'+esc(t)+'</span></button>'})+
   '</div><p class="hint">Touche chaque élément que tu as bien cité.</p><div class="row"><button class="btn alt" id="all">Tout coché</button><button class="btn go" id="val">Encaisser</button></div>';
  $("panel").innerHTML=x;
  $("panel").querySelectorAll(".a").forEach(function(b){if(c.on[+b.getAttribute("data-i")])b.classList.add("on");b.onclick=function(){var i=+b.getAttribute("data-i");c.on[i]=!c.on[i];persistRun();b.classList.toggle("on",c.on[i]);beep(c.on[i]?880:440,.05,"square",.04)}});
